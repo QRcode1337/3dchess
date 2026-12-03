@@ -4,44 +4,39 @@ import { useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import { SpotLight } from "@react-three/drei"
 
+/** Brass/silver rim lighting so dark pieces read clearly without purple glow. */
 export default function RimLight() {
   const spotLightRef = useRef<any>(null)
 
-  // Subtle animation for the rim light
   useFrame(({ clock }) => {
     if (spotLightRef.current) {
-      // Subtle movement to create dynamic lighting
       const time = clock.getElapsedTime()
-      spotLightRef.current.position.x = Math.sin(time * 0.2) * 5
-      spotLightRef.current.position.z = Math.cos(time * 0.2) * 5
+      spotLightRef.current.position.x = Math.sin(time * 0.15) * 6
+      spotLightRef.current.position.z = Math.cos(time * 0.15) * 6
     }
   })
 
   return (
     <>
-      {/* Rim light from the back-left */}
       <SpotLight
         ref={spotLightRef}
-        position={[-5, 10, -5]}
-        angle={0.6}
-        penumbra={0.5}
-        intensity={0.8}
-        distance={20}
-        color={0x6633ff}
+        position={[-6, 11, -5]}
+        angle={0.55}
+        penumbra={0.65}
+        intensity={1.1}
+        distance={24}
+        color={0xe8c878}
         castShadow
       />
-
-      {/* Additional subtle rim light from the right */}
       <spotLight
-        position={[8, 8, 0]}
-        angle={0.5}
-        penumbra={0.5}
-        intensity={0.4}
-        distance={15}
-        color={0x3366ff}
+        position={[9, 7, 2]}
+        angle={0.45}
+        penumbra={0.7}
+        intensity={0.55}
+        distance={18}
+        color={0xc5d4e8}
         castShadow={false}
       />
     </>
   )
 }
-

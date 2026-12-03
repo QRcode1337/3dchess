@@ -14,34 +14,27 @@ export default function SuggestedMoveIndicator({ position, type }: SuggestedMove
   const { row, col } = position
   const groupRef = useRef<THREE.Group>(null)
 
-  // Animation for the indicator
   useFrame(({ clock }) => {
     if (groupRef.current) {
-      // Pulsing animation
-      const pulse = Math.sin(clock.getElapsedTime() * 4) * 0.2 + 0.8
-      groupRef.current.scale.set(pulse, pulse, pulse)
-
-      // Floating animation
-      groupRef.current.position.y = Math.sin(clock.getElapsedTime() * 2) * 0.1 + 0.2
+      const pulse = Math.sin(clock.getElapsedTime() * 3.2) * 0.12 + 0.92
+      groupRef.current.scale.set(pulse, 1, pulse)
+      groupRef.current.position.y = 0.08 + Math.sin(clock.getElapsedTime() * 2.2) * 0.04
     }
   })
 
   return (
-    <group ref={groupRef} position={[col, 0.2, row]}>
+    <group ref={groupRef} position={[col, 0.08, row]}>
       {type === "from" ? (
-        // Source indicator (ring)
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.3, 0.4, 32]} />
-          <meshBasicMaterial color={0xf5d76e} side={THREE.DoubleSide} transparent opacity={0.8} />
+          <ringGeometry args={[0.32, 0.42, 48]} />
+          <meshBasicMaterial color={0xc4a35a} side={THREE.DoubleSide} transparent opacity={0.85} />
         </mesh>
       ) : (
-        // Destination indicator (arrow)
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[0.4, 32]} />
-          <meshBasicMaterial color={0xf5b041} transparent opacity={0.6} />
+          <ringGeometry args={[0.18, 0.4, 48]} />
+          <meshBasicMaterial color={0xd4b46a} side={THREE.DoubleSide} transparent opacity={0.7} />
         </mesh>
       )}
     </group>
   )
 }
-

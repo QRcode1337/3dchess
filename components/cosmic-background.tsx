@@ -3,55 +3,46 @@
 import { useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import { Stars } from "@react-three/drei"
-import type { THREE } from "@/lib/three-singleton"
 
+/** Sparse observatory void — supports the board instead of competing with it. */
 export default function CosmicBackground() {
   const starsRef = useRef<any>(null)
-  const nebulaRef = useRef<THREE.Group>(null)
 
-  // Slow rotation for the stars
   useFrame(({ clock }) => {
     if (starsRef.current) {
-      starsRef.current.rotation.y = clock.getElapsedTime() * 0.02
-      starsRef.current.rotation.x = Math.sin(clock.getElapsedTime() * 0.01) * 0.1
-    }
-
-    if (nebulaRef.current) {
-      nebulaRef.current.rotation.y = clock.getElapsedTime() * 0.01
+      starsRef.current.rotation.y = clock.getElapsedTime() * 0.012
     }
   })
 
   return (
     <>
-      {/* Distant stars */}
-      <Stars ref={starsRef} radius={100} depth={50} count={5000} factor={4} saturation={0.5} fade speed={0.5} />
+      <Stars ref={starsRef} radius={120} depth={60} count={2800} factor={3.2} saturation={0.15} fade speed={0.35} />
 
-      {/* Nebula effect */}
-      <group ref={nebulaRef} position={[0, 0, 0]}>
-        {/* Create a subtle nebula effect with colored point lights */}
-        <pointLight position={[-30, 10, -20]} intensity={0.4} color={0x3311bb} distance={100} />
-        <pointLight position={[30, -5, 20]} intensity={0.2} color={0x113366} distance={80} />
-        <pointLight position={[-10, -10, -30]} intensity={0.1} color={0x661133} distance={60} />
-      </group>
+      <ambientLight intensity={0.35} color={0xd8d4c8} />
+      <hemisphereLight args={[0x9eb0c8, 0x1a1510, 0.45]} />
 
-      {/* Ambient light to ensure pieces are visible */}
-      <ambientLight intensity={0.7} color={0xccccdd} />
-
-      {/* Directional light for shadows and definition */}
+      {/* Key light — warm brass */}
       <directionalLight
-        position={[5, 10, 5]}
-        intensity={0.8}
+        position={[6, 14, 4]}
+        intensity={1.35}
+        color={0xffe2b0}
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
+        shadow-camera-near={1}
+        shadow-camera-far={40}
+        shadow-camera-left={-12}
+        shadow-camera-right={12}
+        shadow-camera-top={12}
+        shadow-camera-bottom={-12}
+        shadow-bias={-0.0002}
       />
 
-      {/* Subtle fog for depth - reduced density for better visibility */}
-      <fog attach="fog" args={[0x000020, 40, 120]} />
+      {/* Fill — cool observatory */}
+      <directionalLight position={[-8, 6, -4]} intensity={0.45} color={0x9bb6d4} />
 
-      {/* Background color - slightly lighter to increase contrast with black pieces */}
-      <color attach="background" args={[0x010a20]} />
+      <fog attach="fog" args={[0x07090d, 28, 75]} />
+      <color attach="background" args={[0x07090d]} />
     </>
   )
 }
-

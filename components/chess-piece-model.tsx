@@ -1,9 +1,8 @@
 "use client"
 
-import { useRef, useMemo } from "react"
+import { useMemo, useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import type { ChessPiece, Position } from "@/types/chess"
-// Import THREE from our singleton to avoid multiple instances
 import { THREE } from "@/lib/three-singleton"
 
 interface ChessPieceModelProps {
@@ -14,74 +13,58 @@ interface ChessPieceModelProps {
 export default function ChessPieceModel({ piece, position }: ChessPieceModelProps) {
   const { row, col } = position
   const groupRef = useRef<THREE.Group>(null)
-
-  // Animation for piece movement
-  const targetPosition = new THREE.Vector3(col, 0, row)
+  const targetPosition = useMemo(() => new THREE.Vector3(col, 0, row), [col, row])
 
   useFrame(() => {
     if (groupRef.current) {
-      groupRef.current.position.lerp(targetPosition, 0.2)
+      groupRef.current.position.lerp(targetPosition, 0.22)
     }
   })
 
-  // Create materials with improved visibility
-  const materials = useMemo(() => {
+  const material = useMemo(() => {
     if (piece.color === "white") {
-      // Bright ivory color for white pieces with slight metallic sheen
-      return new THREE.MeshStandardMaterial({
-        color: 0xf5f5f0,
-        metalness: 0.2,
-        roughness: 0.5,
-        emissive: 0x222222,
-        emissiveIntensity: 0.05,
-      })
-    } else {
-      // Enhanced black pieces with blue-purple rim effect
       return new THREE.MeshPhysicalMaterial({
-        color: 0x111111,
-        metalness: 0.7,
-        roughness: 0.2,
-        clearcoat: 0.8,
-        clearcoatRoughness: 0.2,
-        emissive: 0x3311bb,
-        emissiveIntensity: 0.3,
-        reflectivity: 0.5,
+        color: 0xf4f1ea,
+        metalness: 0.12,
+        roughness: 0.28,
+        clearcoat: 0.55,
+        clearcoatRoughness: 0.35,
+        reflectivity: 0.4,
       })
     }
-  }, [piece.color])
-
-  // Create outline material for black pieces
-  const outlineMaterial = useMemo(() => {
-    return new THREE.MeshBasicMaterial({
-      color: 0x6633ff,
-      side: THREE.BackSide,
-      transparent: true,
-      opacity: 0.6,
+    return new THREE.MeshPhysicalMaterial({
+      color: 0x14171c,
+      metalness: 0.55,
+      roughness: 0.22,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.18,
+      reflectivity: 0.55,
+      // Subtle cool sheen — not purple neon
+      emissive: 0x1a2433,
+      emissiveIntensity: 0.12,
     })
-  }, [])
+  }, [piece.color])
 
   return (
     <group ref={groupRef} position={[col, 0, row]} castShadow receiveShadow>
-      {/* Render the piece */}
-      {renderPieceGeometry(piece.type, materials)}
-
-      {/* Add outline for black pieces */}
-      {piece.color === "black" && renderPieceOutline(piece.type, outlineMaterial)}
+      {renderPieceGeometry(piece.type, material)}
     </group>
   )
 }
 
-// Helper function to render the appropriate geometry based on piece type
 function renderPieceGeometry(pieceType: string, material: THREE.Material) {
   switch (pieceType) {
     case "pawn":
       return (
-        <group position={[0, 0.3, 0]}>
-          <mesh material={material} castShadow receiveShadow>
-            <cylinderGeometry args={[0.2, 0.3, 0.2, 16]} />
+        <group position={[0, 0.28, 0]}>
+          <mesh material={material} castShadow receiveShadow position={[0, 0, 0]}>
+            <cylinderGeometry args={[0.22, 0.3, 0.14, 24]} />
           </mesh>
-          <mesh position={[0, 0.2, 0]} material={material} castShadow receiveShadow>
-            <sphereGeometry args={[0.2, 16, 16]} />
+          <mesh material={material} castShadow receiveShadow position={[0, 0.22, 0]}>
+            <cylinderGeometry args={[0.14, 0.2, 0.32, 24]} />
+          </mesh>
+          <mesh material={material} castShadow receiveShadow position={[0, 0.48, 0]}>
+            <sphereGeometry args={[0.16, 24, 24]} />
           </mesh>
         </group>
       )
@@ -90,11 +73,21 @@ function renderPieceGeometry(pieceType: string, material: THREE.Material) {
       return (
         <group position={[0, 0.3, 0]}>
           <mesh material={material} castShadow receiveShadow>
-            <cylinderGeometry args={[0.3, 0.35, 0.6, 16]} />
+            <cylinderGeometry args={[0.26, 0.32, 0.18, 24]} />
           </mesh>
-          <mesh position={[0, 0.4, 0]} material={material} castShadow receiveShadow>
-            <boxGeometry args={[0.6, 0.2, 0.6]} />
+          <mesh material={material} castShadow receiveShadow position={[0, 0.35, 0]}>
+            <cylinderGeometry args={[0.22, 0.26, 0.55, 24]} />
           </mesh>
+          <mesh material={material} castShadow receiveShadow position={[0, 0.68, 0]}>
+            <cylinderGeometry args={[0.28, 0.28, 0.12, 24]} />
+          </mesh>
+          {[-0.14, 0.14].map((x) =>
+            [-0.14, 0.14].map((z) => (
+              <mesh key={`${x}-${z}`} material={material} castShadow position={[x, 0.8, z]}>
+                <boxGeometry args={[0.1, 0.16, 0.1]} />
+              </mesh>
+            )),
+          )}
         </group>
       )
 
@@ -102,13 +95,22 @@ function renderPieceGeometry(pieceType: string, material: THREE.Material) {
       return (
         <group position={[0, 0.3, 0]}>
           <mesh material={material} castShadow receiveShadow>
-            <cylinderGeometry args={[0.25, 0.35, 0.3, 16]} />
+            <cylinderGeometry args={[0.24, 0.32, 0.16, 24]} />
           </mesh>
-          <mesh position={[0, 0.3, 0.1]} rotation={[Math.PI / 4, 0, 0]} material={material} castShadow receiveShadow>
-            <boxGeometry args={[0.3, 0.6, 0.2]} />
+          <mesh material={material} castShadow receiveShadow position={[0, 0.28, 0]}>
+            <cylinderGeometry args={[0.16, 0.22, 0.35, 24]} />
           </mesh>
-          <mesh position={[0, 0.5, -0.1]} material={material} castShadow receiveShadow>
-            <sphereGeometry args={[0.15, 16, 16]} />
+          <mesh
+            material={material}
+            castShadow
+            receiveShadow
+            position={[0, 0.55, 0.08]}
+            rotation={[0.55, 0, 0]}
+          >
+            <boxGeometry args={[0.22, 0.42, 0.28]} />
+          </mesh>
+          <mesh material={material} castShadow receiveShadow position={[0.02, 0.78, -0.02]}>
+            <sphereGeometry args={[0.12, 20, 20]} />
           </mesh>
         </group>
       )
@@ -117,164 +119,77 @@ function renderPieceGeometry(pieceType: string, material: THREE.Material) {
       return (
         <group position={[0, 0.3, 0]}>
           <mesh material={material} castShadow receiveShadow>
-            <cylinderGeometry args={[0.25, 0.35, 0.4, 16]} />
+            <cylinderGeometry args={[0.24, 0.3, 0.14, 24]} />
           </mesh>
-          <mesh position={[0, 0.4, 0]} material={material} castShadow receiveShadow>
-            <coneGeometry args={[0.2, 0.6, 16]} />
+          <mesh material={material} castShadow receiveShadow position={[0, 0.28, 0]}>
+            <cylinderGeometry args={[0.14, 0.2, 0.4, 24]} />
           </mesh>
-          <mesh position={[0, 0.7, 0]} material={material} castShadow receiveShadow>
-            <sphereGeometry args={[0.1, 16, 16]} />
+          <mesh material={material} castShadow receiveShadow position={[0, 0.62, 0]}>
+            <coneGeometry args={[0.18, 0.42, 24]} />
           </mesh>
-        </group>
-      )
-
-    case "queen":
-      return (
-        <group position={[0, 0.3, 0]}>
-          <mesh material={material} castShadow receiveShadow>
-            <cylinderGeometry args={[0.3, 0.4, 0.4, 16]} />
-          </mesh>
-          <mesh position={[0, 0.4, 0]} material={material} castShadow receiveShadow>
-            <sphereGeometry args={[0.3, 16, 16]} />
-          </mesh>
-          <mesh position={[0, 0.7, 0]} material={material} castShadow receiveShadow>
-            <coneGeometry args={[0.15, 0.3, 16]} />
-          </mesh>
-          <mesh position={[0, 0.85, 0]} material={material} castShadow receiveShadow>
-            <sphereGeometry args={[0.1, 16, 16]} />
-          </mesh>
-        </group>
-      )
-
-    case "king":
-      return (
-        <group position={[0, 0.3, 0]}>
-          <mesh material={material} castShadow receiveShadow>
-            <cylinderGeometry args={[0.3, 0.4, 0.4, 16]} />
-          </mesh>
-          <mesh position={[0, 0.4, 0]} material={material} castShadow receiveShadow>
-            <sphereGeometry args={[0.3, 16, 16]} />
-          </mesh>
-          <mesh position={[0, 0.7, 0]} material={material} castShadow receiveShadow>
-            <boxGeometry args={[0.15, 0.4, 0.15]} />
-          </mesh>
-          <mesh position={[0, 0.7, 0]} rotation={[0, 0, Math.PI / 2]} material={material} castShadow receiveShadow>
-            <boxGeometry args={[0.15, 0.4, 0.15]} />
-          </mesh>
-        </group>
-      )
-
-    default:
-      return (
-        <mesh material={material} castShadow receiveShadow>
-          <boxGeometry args={[0.5, 0.5, 0.5]} />
-        </mesh>
-      )
-  }
-}
-
-// Helper function to render outlines for black pieces
-function renderPieceOutline(pieceType: string, material: THREE.Material) {
-  // Scale factor for the outline
-  const scale = 1.1
-
-  switch (pieceType) {
-    case "pawn":
-      return (
-        <group position={[0, 0.3, 0]} scale={[scale, scale, scale]}>
-          <mesh material={material}>
-            <cylinderGeometry args={[0.2, 0.3, 0.2, 16]} />
-          </mesh>
-          <mesh position={[0, 0.2, 0]} material={material}>
-            <sphereGeometry args={[0.2, 16, 16]} />
-          </mesh>
-        </group>
-      )
-
-    case "rook":
-      return (
-        <group position={[0, 0.3, 0]} scale={[scale, scale, scale]}>
-          <mesh material={material}>
-            <cylinderGeometry args={[0.3, 0.35, 0.6, 16]} />
-          </mesh>
-          <mesh position={[0, 0.4, 0]} material={material}>
-            <boxGeometry args={[0.6, 0.2, 0.6]} />
-          </mesh>
-        </group>
-      )
-
-    case "knight":
-      return (
-        <group position={[0, 0.3, 0]} scale={[scale, scale, scale]}>
-          <mesh material={material}>
-            <cylinderGeometry args={[0.25, 0.35, 0.3, 16]} />
-          </mesh>
-          <mesh position={[0, 0.3, 0.1]} rotation={[Math.PI / 4, 0, 0]} material={material}>
-            <boxGeometry args={[0.3, 0.6, 0.2]} />
-          </mesh>
-          <mesh position={[0, 0.5, -0.1]} material={material}>
-            <sphereGeometry args={[0.15, 16, 16]} />
-          </mesh>
-        </group>
-      )
-
-    case "bishop":
-      return (
-        <group position={[0, 0.3, 0]} scale={[scale, scale, scale]}>
-          <mesh material={material}>
-            <cylinderGeometry args={[0.25, 0.35, 0.4, 16]} />
-          </mesh>
-          <mesh position={[0, 0.4, 0]} material={material}>
-            <coneGeometry args={[0.2, 0.6, 16]} />
-          </mesh>
-          <mesh position={[0, 0.7, 0]} material={material}>
-            <sphereGeometry args={[0.1, 16, 16]} />
+          <mesh material={material} castShadow receiveShadow position={[0, 0.88, 0]}>
+            <sphereGeometry args={[0.07, 16, 16]} />
           </mesh>
         </group>
       )
 
     case "queen":
       return (
-        <group position={[0, 0.3, 0]} scale={[scale, scale, scale]}>
-          <mesh material={material}>
-            <cylinderGeometry args={[0.3, 0.4, 0.4, 16]} />
+        <group position={[0, 0.32, 0]}>
+          <mesh material={material} castShadow receiveShadow>
+            <cylinderGeometry args={[0.28, 0.34, 0.16, 24]} />
           </mesh>
-          <mesh position={[0, 0.4, 0]} material={material}>
-            <sphereGeometry args={[0.3, 16, 16]} />
+          <mesh material={material} castShadow receiveShadow position={[0, 0.32, 0]}>
+            <cylinderGeometry args={[0.18, 0.26, 0.48, 24]} />
           </mesh>
-          <mesh position={[0, 0.7, 0]} material={material}>
-            <coneGeometry args={[0.15, 0.3, 16]} />
+          <mesh material={material} castShadow receiveShadow position={[0, 0.66, 0]}>
+            <sphereGeometry args={[0.24, 24, 24]} />
           </mesh>
-          <mesh position={[0, 0.85, 0]} material={material}>
-            <sphereGeometry args={[0.1, 16, 16]} />
+          {[0, 1, 2, 3, 4].map((i) => {
+            const a = (i / 5) * Math.PI * 2
+            return (
+              <mesh
+                key={i}
+                material={material}
+                castShadow
+                position={[Math.cos(a) * 0.16, 0.9, Math.sin(a) * 0.16]}
+              >
+                <sphereGeometry args={[0.05, 12, 12]} />
+              </mesh>
+            )
+          })}
+          <mesh material={material} castShadow receiveShadow position={[0, 0.98, 0]}>
+            <sphereGeometry args={[0.07, 16, 16]} />
           </mesh>
         </group>
       )
 
     case "king":
       return (
-        <group position={[0, 0.3, 0]} scale={[scale, scale, scale]}>
-          <mesh material={material}>
-            <cylinderGeometry args={[0.3, 0.4, 0.4, 16]} />
+        <group position={[0, 0.32, 0]}>
+          <mesh material={material} castShadow receiveShadow>
+            <cylinderGeometry args={[0.28, 0.34, 0.16, 24]} />
           </mesh>
-          <mesh position={[0, 0.4, 0]} material={material}>
-            <sphereGeometry args={[0.3, 16, 16]} />
+          <mesh material={material} castShadow receiveShadow position={[0, 0.34, 0]}>
+            <cylinderGeometry args={[0.18, 0.26, 0.5, 24]} />
           </mesh>
-          <mesh position={[0, 0.7, 0]} material={material}>
-            <boxGeometry args={[0.15, 0.4, 0.15]} />
+          <mesh material={material} castShadow receiveShadow position={[0, 0.7, 0]}>
+            <sphereGeometry args={[0.24, 24, 24]} />
           </mesh>
-          <mesh position={[0, 0.7, 0]} rotation={[0, 0, Math.PI / 2]} material={material}>
-            <boxGeometry args={[0.15, 0.4, 0.15]} />
+          <mesh material={material} castShadow receiveShadow position={[0, 1.02, 0]}>
+            <boxGeometry args={[0.1, 0.28, 0.1]} />
+          </mesh>
+          <mesh material={material} castShadow receiveShadow position={[0, 1.02, 0]}>
+            <boxGeometry args={[0.28, 0.1, 0.1]} />
           </mesh>
         </group>
       )
 
     default:
       return (
-        <mesh material={material} scale={[scale, scale, scale]}>
-          <boxGeometry args={[0.5, 0.5, 0.5]} />
+        <mesh material={material} castShadow receiveShadow position={[0, 0.3, 0]}>
+          <boxGeometry args={[0.45, 0.55, 0.45]} />
         </mesh>
       )
   }
 }
-

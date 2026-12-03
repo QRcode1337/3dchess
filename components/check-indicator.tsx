@@ -13,29 +13,20 @@ export default function CheckIndicator({ position }: CheckIndicatorProps) {
   const { row, col } = position
   const groupRef = useRef<THREE.Group>(null)
 
-  // Animation
   useFrame(({ clock }) => {
     if (groupRef.current) {
-      // Pulsing animation
-      const pulse = Math.sin(clock.getElapsedTime() * 5) * 0.2 + 0.8
-      groupRef.current.scale.set(pulse, pulse, pulse)
-
-      // Floating animation
-      groupRef.current.position.y = Math.sin(clock.getElapsedTime() * 3) * 0.1 + 0.2
+      const pulse = Math.sin(clock.getElapsedTime() * 4.5) * 0.15 + 0.9
+      groupRef.current.scale.set(pulse, 1, pulse)
     }
   })
 
   return (
-    <group ref={groupRef} position={[col, 0.2, row]}>
-      {/* Red warning indicator for the checking piece */}
+    <group ref={groupRef} position={[col, 0.1, row]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.4, 0.5, 32]} />
-        <meshBasicMaterial color={0xff3333} side={THREE.DoubleSide} transparent opacity={0.8} />
+        <ringGeometry args={[0.36, 0.48, 48]} />
+        <meshBasicMaterial color={0xd45d4a} side={THREE.DoubleSide} transparent opacity={0.85} />
       </mesh>
-
-      {/* Inner glow */}
-      <pointLight position={[0, 0.1, 0]} intensity={0.5} color={0xff0000} distance={1} />
+      <pointLight position={[0, 0.35, 0]} intensity={0.65} color={0xd45d4a} distance={1.6} />
     </group>
   )
 }
-

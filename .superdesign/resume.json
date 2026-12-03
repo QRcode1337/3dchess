@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "/": {
+      "targetKind": "existing-ui",
+      "projectId": "3706f0ed-2577-49a4-a408-955320db5581",
+      "baselineDraftId": "73c6ffcc-d7ea-4dca-8a36-90478ca1290e",
+      "activeDraftId": "73c6ffcc-d7ea-4dca-8a36-90478ca1290e",
+      "designSystemPath": ".superdesign/design-system.md",
+      "referenceIds": [
+        "fc8acf74-30dd-4946-915f-c150f246ff8f"
+      ],
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        ".superdesign/init/theme.md",
+        "app/page.tsx",
+        "app/layout.tsx",
+        "app/globals.css",
+        "components/chess-game.tsx",
+        "components/game-status.tsx",
+        "components/captured-pieces.tsx",
+        "components/move-history.tsx",
+        "components/chess-board.tsx",
+        "components/ui/button.tsx",
+        "components/ui/alert.tsx",
+        "components/ui/select.tsx",
+        "components/ui/scroll-area.tsx",
+        "lib/utils.ts",
+        "tailwind.config.ts"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "ec4cdbc5ca8b29b7b1c0a3ade1e330caced6796619e9764c30f6cf107423e1c3",
+        ".superdesign/init/theme.md": "743fb5c7b9541a1b65c74cceb3c2c47e5e08f33371664a7a85dafd83cb8b636c",
+        "app/page.tsx": "bfea246a0eda77545cd6f4ac087d7398ab1f83b6f8eff098bb60dcdc3af779de",
+        "app/layout.tsx": "50fae73e8bce8a27a0f896294385b20da0062442887a984b2fb72be1d1e3173d",
+        "app/globals.css": "af7d5ea33d927522d1d3facf703fde5b78d1dbf506f98e870dae182482568204",
+        "components/chess-game.tsx": "582981da79d65776f8e5aeafbbccc5e765230632960c309ebb0dfc3cf4f5e9a2",
+        "components/game-status.tsx": "12a45de8156f9f4f10ad73c88607e0e5f911703ba66b6cfac1b2b92b4f69dddf",
+        "components/captured-pieces.tsx": "f9086afc28a8139924a1b3a0dfbf5080c9570b73df3a28b389e6c3d2e1870e15",
+        "components/move-history.tsx": "fd93c9910fac928740339df595bfb7e4db7f6fd60632387281ce1f58eb05bccc",
+        "components/chess-board.tsx": "b8be1169b6a77671b27d4256bb38de0836745fa7f860e0d71cc712cbccb27018",
+        "components/ui/button.tsx": "415ccc47cf69a2a87db699cc6da7f1fdcb799a1f40dab3a6220d91ac8da8abbe",
+        "components/ui/alert.tsx": "ed78a053a9db783f48d5dfab7398b630f87c17ed2e237b6f30a3eb153675960c",
+        "components/ui/select.tsx": "1aba9cfb792bfa02b0fc8764dfd524d23e2191367863545963940034f61526ee",
+        "components/ui/scroll-area.tsx": "edbaecbc4f5cb6e16ecb39d3678d81b26e1a968dfc273dbb77821de3c8626377",
+        "lib/utils.ts": "7c8c3dfc0cdd370d44932828eb067ef771c8fe7996693221d5d4b90af6d54f2d",
+        "tailwind.config.ts": "bc0ef95c84edf4656e2fb485b4cada29560e2457d1d4f650e8e3fd2bfcc98d7a"
+      },
+      "components": [],
+      "drafts": {
+        "73c6ffcc-d7ea-4dca-8a36-90478ca1290e": {
+          "title": "Current 3D Chess UI (baseline)",
+          "visualDirection": "pixel-perfect current",
+          "currentVersion": 1
+        },
+        "3f1ae2e7-3a75-4eab-8412-ccb861b1f5dd": {
+          "title": "Upgrade A \u2014 Tournament desk / board-first branch",
+          "visualDirection": "tournament-observatory-or-immersive",
+          "parentDraftId": "73c6ffcc-d7ea-4dca-8a36-90478ca1290e",
+          "currentVersion": 1
+        },
+        "9090a986-b462-4690-981e-41a421e518f0": {
+          "title": "Upgrade B \u2014 Tournament Observatory",
+          "visualDirection": "tournament-observatory",
+          "parentDraftId": "73c6ffcc-d7ea-4dca-8a36-90478ca1290e",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-12-03T02:06:18.554490+00:00"
+    }
+  }
+}

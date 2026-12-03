@@ -8,7 +8,6 @@ interface MoveHistoryProps {
 }
 
 export default function MoveHistory({ moves }: MoveHistoryProps) {
-  // Group moves by pairs (white and black)
   const movesByTurn = []
   for (let i = 0; i < moves.length; i += 2) {
     movesByTurn.push({
@@ -19,27 +18,31 @@ export default function MoveHistory({ moves }: MoveHistoryProps) {
   }
 
   return (
-    <div className="border rounded-md">
-      <div className="p-2 bg-muted font-medium">Move History</div>
-      <ScrollArea className="h-[200px]">
+    <div className="flex h-full min-h-[10rem] flex-col gap-2">
+      <span className="observatory-label">Move history</span>
+      <ScrollArea className="h-[12rem] rounded-md border border-border/70 bg-secondary/20 md:h-[14rem]">
         <div className="p-2">
           {movesByTurn.length === 0 ? (
-            <div className="text-center text-muted-foreground py-4">No moves yet</div>
+            <div className="py-6 text-center font-mono-ui text-xs text-muted-foreground">
+              No moves yet
+            </div>
           ) : (
-            <table className="w-full text-sm">
+            <table className="w-full font-mono-ui text-xs">
               <thead>
-                <tr>
-                  <th className="text-left">#</th>
-                  <th className="text-left">White</th>
-                  <th className="text-left">Black</th>
+                <tr className="text-left text-muted-foreground">
+                  <th className="px-1 py-1 font-medium">#</th>
+                  <th className="px-1 py-1 font-medium">White</th>
+                  <th className="px-1 py-1 font-medium">Black</th>
                 </tr>
               </thead>
               <tbody>
                 {movesByTurn.map((turn) => (
-                  <tr key={turn.number}>
-                    <td>{turn.number}.</td>
-                    <td>{formatMove(turn.white)}</td>
-                    <td>{turn.black ? formatMove(turn.black) : ""}</td>
+                  <tr key={turn.number} className="border-t border-border/40">
+                    <td className="px-1 py-1.5 text-muted-foreground">{turn.number}.</td>
+                    <td className="px-1 py-1.5 text-foreground">{formatMove(turn.white)}</td>
+                    <td className="px-1 py-1.5 text-foreground">
+                      {turn.black ? formatMove(turn.black) : ""}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -51,7 +54,6 @@ export default function MoveHistory({ moves }: MoveHistoryProps) {
   )
 }
 
-// Helper function to format moves in algebraic notation
 function formatMove(move: Move | null): string {
   if (!move) return ""
 
@@ -63,15 +65,11 @@ function formatMove(move: Move | null): string {
 
   let notation = ""
 
-  // Add piece letter (except for pawns)
   if (piece.type !== "pawn") {
-    notation += piece.type.charAt(0).toUpperCase()
+    // Knight = N in algebraic notation
+    notation += piece.type === "knight" ? "N" : piece.type.charAt(0).toUpperCase()
   }
 
-  // Add from position if needed for disambiguation
-  // (simplified here, would need more logic in a real implementation)
-
-  // Add capture symbol
   if (isCapture) {
     if (piece.type === "pawn") {
       notation += String.fromCharCode(97 + from.col)
@@ -79,15 +77,12 @@ function formatMove(move: Move | null): string {
     notation += "x"
   }
 
-  // Add destination square
   notation += String.fromCharCode(97 + to.col) + (8 - to.row)
 
-  // Add promotion piece
   if (promotion) {
     notation += "=" + promotion.charAt(0).toUpperCase()
   }
 
-  // Add check or checkmate symbol
   if (isCheckmate) {
     notation += "#"
   } else if (isCheck) {
@@ -96,4 +91,3 @@ function formatMove(move: Move | null): string {
 
   return notation
 }
-
